@@ -1,0 +1,199 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>100 reasons to :wq into Neovim</title>
+<meta name="claude:search" content="An animated, tongue-in-cheek website listing 100 reasons to switch from VS Code or Emacs to Neovim. Search and filter the reasons, move with Vim keys, and run a pretend uninstall. Neon terminal look.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Sora:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* layout: giant hero + live editor, marquee, filterable reason grid, fake uninstall, statusline */
+:root{color-scheme:dark;--bg:#0b0a24;--panel:#15133a;--line:#34306e;--fg:#eeeaff;--dim:#a9a3d6;--green:#6dffb0;--cyan:#4fd8ff;--pink:#ff5fb0;--gold:#ffd166;
+--display:'Unbounded',system-ui,sans-serif;--body:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--c:var(--green)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--body);overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wrap{max-width:1100px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:56px 40px;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:center}
+header>*{min-width:0}
+h1{font:900 clamp(2.4rem,8vw,4.6rem)/1.02 var(--display);margin:0 0 20px;letter-spacing:-.02em}
+h1 b{display:block;background:linear-gradient(90deg,var(--green),var(--cyan),var(--pink),var(--green));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+h2{font:800 clamp(1.6rem,5vw,2.6rem)/1.15 var(--display);margin:0 0 16px;text-wrap:balance}
+p{margin:0 0 16px;max-width:60ch}
+.btn{display:inline-block;font:700 14px var(--mono);padding:14px 22px;border-radius:999px;border:2px solid var(--green);background:var(--green);color:var(--bg);cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{box-shadow:0 0 30px var(--green)}
+.btn.alt{background:transparent;color:var(--pink);border-color:var(--pink)}.btn.alt:hover{box-shadow:0 0 30px var(--pink)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.glow{padding:2px;border-radius:16px;background:conic-gradient(from var(--a),var(--green),var(--cyan),var(--pink),var(--gold),var(--green));animation:spin 4s linear infinite;box-shadow:0 20px 80px #4fd8ff33}
+@keyframes spin{to{--a:360deg}}
+.term{background:var(--panel);border-radius:14px;font:13px/1.8 var(--mono);padding:16px;min-height:300px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--green);vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding-block:12px;background:var(--panel)}
+.marquee div{display:flex;width:max-content;animation:slide 30s linear infinite;font:800 18px var(--display);white-space:nowrap}
+.marquee span{padding-right:40px}.marquee span:nth-child(odd){color:var(--cyan)}
+@keyframes slide{to{transform:translateX(-50%)}}
+section{padding-block:56px}
+input{width:100%;font:15px var(--mono);padding:14px 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--fg)}
+input:focus,button:focus-visible,a:focus-visible,li:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px}
+.chips button{font:12px var(--mono);border:1px solid var(--line);background:none;color:var(--dim);border-radius:99px;padding:7px 13px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+li{position:relative;background:linear-gradient(160deg,#1d1a4d,var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px;overflow:hidden;transition:transform .15s,border-color .2s}
+li::after{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--x,-300px) var(--y,-300px),color-mix(in srgb,var(--c) 28%,transparent),transparent);pointer-events:none}
+li:hover,li.sel{border-color:var(--c)}
+li.sel{box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent)}
+li i{font:900 2.4rem var(--display);font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--c)}
+li strong{display:block;font:600 16px var(--body);margin-block:6px 4px}
+li span{color:var(--dim);font-size:13.5px}
+@supports (animation-timeline:view()){li,.rise{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@keyframes rise{from{transform:translateY(50px) scale(.92);opacity:.25}to{transform:none;opacity:1}}
+.bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:4px;width:100%;background:linear-gradient(90deg,var(--green),var(--cyan),var(--pink));transform-origin:left;transform:scaleX(0);z-index:20}
+pre{font:13px/2 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+progress{width:100%;height:14px;accent-color:var(--pink)}
+.status{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;background:var(--panel);border-top:1px solid var(--line);font:12px var(--mono);padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:15}
+.status b{background:var(--green);color:var(--bg);padding:2px 10px;border-radius:4px}
+.status span:last-child{margin-left:auto;color:var(--dim)}
+footer{padding-block:32px 80px;color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="bar" id="bar"></div>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>100 reasons to <b>get Neovim</b></h1>
+    <p>And to delete VS Code and Emacs. This is an extremely biased, completely unapologetic case, updated for Neovim 0.13.</p>
+    <div class="row"><a class="btn" href="#reasons">Show me all 100</a><button class="btn alt" id="jump">:!uninstall others</button></div>
+  </div>
+  <div class="glow"><div class="term" id="term" aria-label="Animated editor demo"></div></div>
+</header>
+</div>
+
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<main class="wrap">
+<section id="reasons">
+  <h2 class="rise">The evidence, all <span id="count">100</span> pieces</h2>
+  <input id="q" type="search" placeholder="/ search the reasons" aria-label="Search reasons">
+  <div class="chips" id="chips"></div>
+  <p>Vim keys work here: <code>j</code> <code>k</code> to move, <code>gg</code> and <code>G</code> to jump, <code>/</code> to search.</p>
+  <ol id="list"></ol>
+  <p id="none" hidden>E486: Pattern not found. Try another word.</p>
+</section>
+
+<section id="install" class="rise">
+  <h2>Get it</h2>
+<pre>macOS    brew install neovim
+Windows  winget install Neovim.Neovim
+Arch     sudo pacman -S neovim
+Fedora   sudo dnf install neovim
+Then     nvim +Tutor</pre>
+  <p>Distro packages can lag behind. Check <code>nvim --version</code>, or get the newest build from <a href="https://neovim.io/" style="color:var(--cyan)">neovim.io</a>.</p>
+</section>
+
+<section id="delete" class="rise">
+  <h2>The ceremonial deletion</h2>
+  <p>This button is pure theatre. Nothing on your computer is touched. If you do it for real, back up your settings and init.el first.</p>
+  <button class="btn alt" id="nuke">Pretend to delete them</button>
+  <p style="margin-top:16px"><progress id="pg" value="0" max="100" aria-label="Pretend deletion progress"></progress></p>
+  <pre id="log" aria-live="polite">waiting for your courage...</pre>
+</section>
+</main>
+
+<footer class="wrap">A parody sales pitch. VS Code and Emacs are good editors and their users are fine people. Probably.</footer>
+<div class="status"><b id="mode">NORMAL</b><span id="pos">reason 1/100</span><span id="pct">Top</span></div>
+
+<script>
+const D = {
+Speed:["Starts in a blink|No splash screen. You are typing before you finish thinking.","No Electron|The editor is not secretly a web browser.","LuaJIT inside|Your config runs on a famously fast Lua runtime.","Light on memory|Leave the RAM for your actual program.","Big files are less scary|A huge log opens without a dramatic pause.","Async jobs|Run tools in the background and keep typing.","vim.async|New in 0.13: structured concurrency with cancellation.","Ctrl-C means it|0.13 cancels long operations more reliably.","Faster file watching|0.13 notices outside changes through file watchers.","Battery friendly habits|A terminal editor asks very little of your laptop."],
+Editing:["Modes|Keys become commands, so your hands stay put.","Verbs and nouns|d, c and y combine with words, lines and paragraphs.","Text objects|ci\" rewrites a string without aiming first.","The dot command|Do it once, then press . forever.","Macros|Record your chores and replay them 500 times.","Multicursor|Built in from 0.13, no plugin required.","Repeat anything|0.13 makes far more actions repeatable.","Registers|Many clipboards, each with a name.","Marks|Drop a pin and fly back to it.","Undo tree|Undo keeps your branches, so old ideas survive."],
+Builtins:["LSP client|Go to definition, rename and references ship in the box.","Tree-sitter|Highlighting that understands syntax structure.","Plugin manager|vim.pack arrived in 0.12.","Terminal|:terminal is a buffer you can yank from.","Commenting|gcc toggles a comment. That is the whole setup.","Snippets|Native snippet expansion through vim.snippet.","Completion|LSP completion without installing a framework.","Diagnostics|Jump between errors with ]d and [d.","Spellcheck|:set spell and your comments improve.","Diff mode|Compare files side by side from the command line."],
+Lua:["A real language|Configure your editor with Lua, not a settings maze.","init.lua|One file can describe your whole editor.","Autocommands|React to saving, opening and nearly everything else.","Custom keymaps|Any key, any mode, any function.","User commands|Invent :Coffee and make it do something.","A deep API|Buffers, windows and highlights are all scriptable.",":lua anywhere|Try an idea without restarting.","Floating windows|Build your own popups and pickers.","Extmarks|Pin virtual text and signs that move with your code.","Vimscript still works|Decades of old config did not go to waste."],
+Plugins:["Huge ecosystem|There is a plugin for that, and a rival plugin too.","Telescope|Fuzzy find files, text and almost anything.","fzf-lua|Another very quick picker, now able to take over vim.ui.select.","lazy.nvim|Load plugins only when you need them.","Oil|Edit your file system like a text buffer.","Harpoon|Teleport between your favourite files.","Gitsigns|See every changed line in the margin.","which-key|A cheat sheet that appears as you type.","mini.nvim|A toolbox of small, focused modules.","Distros|LazyVim, AstroNvim or kickstart.nvim give you a head start."],
+Anywhere:["Over SSH|Your editor works on the server in the basement.",":connect|0.13 finds running instances and remote hosts to reattach.","Detach and return|:detach! keeps your session running.","tmux friends|Splits and sessions, all from the keyboard.","Every major OS|Linux, macOS, Windows and BSD.","In the browser|0.13 adds a WebAssembly build.","Many front ends|Use a GUI such as Neovide if you like shiny.","Headless mode|Script edits in CI with no screen at all.","OSC 52 clipboard|Copy from a remote machine to your local one.","Portable dotfiles|Clone one repo and a new machine feels like home."],
+Freedom:["Open source|Read it, fork it, fix it.","Free|The price is zero. The hours of tweaking are extra.","No account|Nothing to sign in to.","No telemetry|The core editor does not report on you.","No upsell|Nothing asks you to try a premium tier.","Community built|Development happens in the open.","Quiet by default|No toast asking you to reload the window.","AI is your choice|Add an assistant if you want one.","Plain text config|Version it, diff it, share it.","Vim heritage|Skills from decades of Vim carry over."],
+Comforts:["Good default theme|It looks decent before you touch anything.","Healthcheck|:checkhealth tells you what is broken.",":help|Some of the most thorough docs you will ever read.",":Tutor|A lesson lives inside the editor.","Sensible defaults|Many old .vimrc rituals are now unnecessary.","Kitty images|0.13 adds vim.ui.img for supported terminals.","Better command window|0.13 makes it a plain, normal buffer.",":restart|Reload the whole editor without leaving your terminal.","Quickfix list|Every search result, ready to edit in bulk.","Folding|Collapse the code you are pretending not to own."],
+"vs VS Code":["Mouse optional|Your wrist sends its thanks.","No extension host|Fewer mystery processes.","All screen, no chrome|No activity bar, sidebar, panel and second sidebar.","Modal from birth|Not an extension imitating it.","Fits any terminal|Even a tiny one.","No settings.json scavenger hunt|Write logic, not only keys and values.","Keyboard first|The command palette is not your only shortcut.","Your UI, your rules|Add only the panels you want.","Works without a desktop|Servers welcome.","Instant street cred|People will watch you type."],
+"vs Emacs":["Fewer finger pretzels|No Ctrl-X Ctrl-S yoga.","Lua over Elisp|Fewer parentheses to count.","It is an editor|It does not want to be your operating system.","Already has a great editor|The old joke ends here.","Modal without Evil|No emulation layer required.","Small core|Grow it only where you need.","Short commands|:w is hard to beat.","Terminal native|Right at home next to your shell.","Exit is a flex|:q! and you have joined the club.","One more reason|You scrolled this far. You already want it."]
+};
+const $=id=>document.getElementById(id), cols=['--green','--cyan','--pink','--gold'];
+const list=$('list'); let n=0, cat='All', sel=0, last='';
+Object.entries(D).forEach(([k,a],ci)=>a.forEach(s=>{
+  const [t,d]=s.split('|'), li=document.createElement('li'); n++;
+  li.tabIndex=-1; li.dataset.cat=k; li.style.setProperty('--c',`var(${cols[ci%4]})`);
+  for(const [tag,x] of [['i',String(n).padStart(2,'0')],['strong',t],['span',d]]){const e=document.createElement(tag);e.textContent=x;li.append(e)}
+  list.append(li);
+}));
+const all=[...list.children], shown=()=>all.filter(l=>!l.hidden);
+function filter(){
+  const q=$('q').value.toLowerCase();
+  all.forEach(l=>{l.hidden=!((cat==='All'||l.dataset.cat===cat)&&l.textContent.toLowerCase().includes(q));l.classList.remove('sel')});
+  sel=-1; $('count').textContent=shown().length; $('none').hidden=shown().length>0;
+}
+['All',...Object.keys(D)].forEach(k=>{
+  const b=document.createElement('button'); b.textContent=k; b.setAttribute('aria-pressed',k==='All');
+  b.onclick=()=>{cat=k;[...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+    document.startViewTransition?document.startViewTransition(filter):filter()};
+  $('chips').append(b);
+});
+$('q').oninput=filter;
+$('q').onfocus=()=>$('mode').textContent='INSERT';
+$('q').onblur=()=>$('mode').textContent='NORMAL';
+function pick(i){
+  const s=shown(); if(!s.length)return;
+  all.forEach(l=>l.classList.remove('sel'));
+  sel=Math.max(0,Math.min(s.length-1,i)); const l=s[sel];
+  l.classList.add('sel'); l.focus({preventScroll:true}); l.scrollIntoView({block:'center'});
+  $('pos').textContent=`reason ${all.indexOf(l)+1}/100`;
+}
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target===$('q')){if(e.key==='Escape')$('q').blur();return}
+  if(e.key==='j')pick(sel+1); else if(e.key==='k')pick(sel-1); else if(e.key==='G')pick(1e3);
+  else if(e.key==='g'&&last==='g')pick(0); else if(e.key==='/'){e.preventDefault();$('q').focus()}
+  last=e.key;
+});
+list.onpointermove=e=>{const l=e.target.closest('li');if(!l)return;const r=l.getBoundingClientRect();
+  l.style.setProperty('--x',e.clientX-r.left+'px');l.style.setProperty('--y',e.clientY-r.top+'px');
+  if(e.pointerType==='mouse')l.style.transform=`perspective(600px) rotateX(${(.5-(e.clientY-r.top)/r.height)*9}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*9}deg)`};
+list.onpointerout=e=>{const l=e.target.closest('li');if(l&&!l.contains(e.relatedTarget))l.style.transform=''};
+addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight,p=m>0?scrollY/m:0;
+  $('bar').style.transform=`scaleX(${p})`;$('pct').textContent=p<.01?'Top':p>.99?'Bot':Math.round(p*100)+'%'},{passive:true});
+$('mq').innerHTML=['hjkl','ciw','dap',':wq','100 reasons','gg=G','qa...q','ZZ'].map(x=>`<span>${x}</span>`).join('').repeat(4);
+
+const lines=['$ nvim life.lua','-- loading your new personality...','local editor = "neovim"','for i = 1, 100 do','  reasons[i] = why(editor)','end',':%s/VS Code|Emacs/Neovim/g',':wq','"life.lua" written. You feel lighter.'];
+const term=$('term'), cur='<span class="cur"></span>';
+if(matchMedia('(prefers-reduced-motion:reduce)').matches) term.textContent=lines.join('\n');
+else{let i=0,c=0;(function type(){
+  if(i===lines.length){setTimeout(()=>{i=c=0;type()},3500);return}
+  c++; term.innerHTML=[...lines.slice(0,i),lines[i].slice(0,c)].join('\n')+cur;
+  let w=40; if(c>=lines[i].length){i++;c=0;w=450}
+  setTimeout(type,w);
+})()}
+
+$('jump').onclick=()=>$('delete').scrollIntoView();
+$('nuke').onclick=()=>{
+  const b=$('nuke'),steps=['(pretend) closing 47 VS Code tabs','(pretend) removing extensions you forgot about','(pretend) thanking Emacs for its service','(pretend) M-x goodbye','(pretend) installing inner peace','Done. Nothing was actually deleted. The vibes were.'];
+  let i=0;b.disabled=true;$('log').textContent='';
+  const t=setInterval(()=>{$('log').textContent+=steps[i++]+'\n';$('pg').value=i/steps.length*100;
+    if(i===steps.length){clearInterval(t);b.disabled=false;b.textContent='Pretend again';party()}},600);
+};
+
+const cv=$('sky'),g=cv.getContext('2d'),pal=['#6dffb0','#4fd8ff','#ff5fb0','#ffd166'],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,P=[],B=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:60},(_,i)=>({x:Math.random()*W,y:Math.random()*H,v:.2+Math.random()*.7,ch:'hjkl:wq{}/'[i%10],c:pal[i%4]}));if(still)draw()}
+function party(){if(still)return;for(let i=0;i<140;i++)B.push({x:W/2,y:H/2,dx:(Math.random()-.5)*14,dy:(Math.random()-.8)*14,life:90,c:pal[i%4]})}
+function draw(){
+  g.clearRect(0,0,W,H);g.font='14px monospace';g.globalAlpha=.3;
+  P.forEach(p=>{g.fillStyle=p.c;g.fillText(p.ch,p.x,p.y);if(!still){p.y-=p.v;if(p.y<0)p.y=H}});
+  g.globalAlpha=1;B=B.filter(b=>b.life-->0);
+  B.forEach(b=>{b.x+=b.dx;b.y+=b.dy;b.dy+=.25;g.fillStyle=b.c;g.fillRect(b.x,b.y,6,6)});
+  if(!still)requestAnimationFrame(draw);
+}
+addEventListener('resize',size);size();if(!still)draw();
+</script>
+
+</body></html>
